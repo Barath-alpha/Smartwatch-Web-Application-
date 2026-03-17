@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Advanced Stopwatch</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-dark color-neon bg-gradient">
+    <!-- Background Animation Layer -->
+    <div class="bg-animation-layer"></div>
+
+    <div class="app-container glass-panel">
+        
+        <!-- Header / Settings -->
+        <header class="app-header">
+            <h2><i class="fa-solid fa-stopwatch"></i> ProTimer</h2>
+            <div class="header-right">
+                <span class="streak-badge" id="streak-counter" title="Daily Streak">🔥 0</span>
+                <button id="settings-btn" class="icon-btn" title="Settings"><i class="fa-solid fa-gear"></i></button>
+            </div>
+        </header>
+
+        <!-- Main Display -->
+        <main class="main-display">
+            <!-- Progress Ring (SVG) -->
+            <div class="progress-ring-container">
+                <svg class="progress-ring" width="280" height="280">
+                    <circle class="progress-ring__circle" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="transparent" r="130" cx="140" cy="140"/>
+                    <circle class="progress-ring__path" stroke="var(--primary-color)" stroke-width="8" fill="transparent" r="130" cx="140" cy="140" stroke-dasharray="816.8" stroke-dashoffset="816.8"/>
+                </svg>
+                <div class="time-display" id="time-display">
+                    <span class="time-digits" id="time-hh">00</span><span class="colon">:</span><!--
+                    --><span class="time-digits" id="time-mm">00</span><span class="colon">:</span><!--
+                    --><span class="time-digits" id="time-ss">00</span><!--
+                    --><span class="time-ms" id="time-ms">.000</span>
+                </div>
+            </div>
+            
+            <div class="current-lap-indicator" id="current-lap-time">Lap 1: 00:00:00.000</div>
+        </main>
+
+        <!-- Controls -->
+        <section class="controls glass-inner">
+            <button id="btn-lap-reset" class="control-btn btn-secondary">
+                <i class="fa-solid fa-flag"></i> <span id="lbl-lap-reset">Lap</span>
+            </button>
+            <button id="btn-start-pause" class="control-btn btn-primary pulse-anim">
+                <i class="fa-solid fa-play"></i> <span id="lbl-start-pause">Start</span>
+            </button>
+            <button id="btn-mode" class="control-btn btn-tertiary" title="Toggle Split/Lap Mode">
+                <i class="fa-solid fa-code-branch"></i> <span id="lbl-mode">Lap Mode</span>
+            </button>
+        </section>
+
+        <!-- Analytics & Laps Tabs -->
+        <section class="bottom-panel">
+            <div class="tabs">
+                <button class="tab-btn active" data-target="laps-view">Laps</button>
+                <button class="tab-btn" data-target="analytics-view">Analytics</button>
+            </div>
+
+            <div class="tab-content active" id="laps-view">
+                <div class="laps-header">
+                    <span>Lap</span>
+                    <span>Time</span>
+                    <span>Total</span>
+                    <span><i class="fa-solid fa-trash-can" id="btn-clear-laps" title="Clear All Laps"></i></span>
+                </div>
+                <div class="laps-list" id="laps-list">
+                    <!-- Lap items injected here -->
+                    <div class="empty-state">No laps recorded yet</div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="analytics-view">
+                <div class="analytics-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Best Lap</div>
+                        <div class="stat-value text-green" id="stat-best">--:--:--.---</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Worst Lap</div>
+                        <div class="stat-value text-red" id="stat-worst">--:--:--.---</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Average Lap</div>
+                        <div class="stat-value" id="stat-avg">--:--:--.---</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <button class="icon-btn close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label>Theme</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="theme-toggle">
+                        <span class="slider round"></span>
+                    </div>
+                    <span id="theme-label">Dark</span>
+                </div>
+                <div class="setting-group">
+                    <label>Color Accent</label>
+                    <div class="color-options">
+                        <button class="color-btn neon active" data-color="neon"></button>
+                        <button class="color-btn blue" data-color="blue"></button>
+                        <button class="color-btn green" data-color="green"></button>
+                        <button class="color-btn red" data-color="red"></button>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label>Background</label>
+                    <select id="bg-selector" class="glass-input">
+                        <option value="gradient">Animated Gradient</option>
+                        <option value="solid">Solid Color</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>Clock Size</label>
+                    <input type="range" id="font-size-slider" min="2" max="5" step="0.2" value="3.5" class="glass-slider">
+                </div>
+                <div class="setting-group">
+                    <label>Export & Share</label>
+                    <div class="btn-group">
+                        <button class="btn-sm" id="btn-export-csv" title="CSV">CSV</button>
+                        <button class="btn-sm" id="btn-export-txt" title="TXT">TXT</button>
+                        <button class="btn-sm" id="btn-share" title="Share"><i class="fa-solid fa-share-nodes"></i></button>
+                        <button class="btn-sm" id="btn-copy" title="Copy"><i class="fa-solid fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label>Pomodoro Mode (25m)</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="pomodoro-toggle">
+                        <span class="slider round"></span>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label>Smart Alerts (Sound/Flash)</label>
+                    <div class="toggle-switch">
+                        <input type="checkbox" id="alerts-toggle">
+                        <span class="slider round"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
